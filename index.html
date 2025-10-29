@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Countdown</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(to top, #0a0a23, #1b1b2f);
+      position: relative;
+    }
+
+    /* City skyline silhouette */
+    .city {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 200px;
+      background: url('https://i.ibb.co/YdjVwW4/city-night-silhouette.png') repeat-x;
+      background-size: cover;
+      z-index: 1;
+    }
+
+    /* Stars animation */
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      animation: fall 3s linear infinite;
+      opacity: 0.8;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) scale(0.5);
+        opacity: 0;
+      }
+    }
+
+    main {
+      text-align: center;
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+    }
+
+    .controls {
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      margin-left: 10px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 10px;
+      background: #ff4081;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ff79a9;
+    }
+
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+      font-size: 1.5em;
+    }
+
+    .part {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 20px;
+    }
+
+    .message {
+      display: none;
+      font-size: 2em;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff4081, 0 0 20px #ff4081; }
+      to { text-shadow: 0 0 20px #ff4081, 0 0 30px #ff79a9; }
+    }
+  </style>
+</head>
+<body>
+  <div class="city"></div>
+  <main>
+    <h1>Birthday Countdown 🎂</h1>
+    <div class="controls">
+      <input id="datetime" type="datetime-local" />
+      <button id="startBtn">Start Timer</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+
+    <div id="countdown" class="countdown">
+      <div class="part"><span id="days">00</span><small> Days</small></div>
+      <div class="part"><span id="hours">00</span><small> Hours</small></div>
+      <div class="part"><span id="minutes">00</span><small> Min</small></div>
+      <div class="part"><span id="seconds">00</span><small> Sec</small></div>
+    </div>
+
+    <div id="message" class="message">🎉 Happy Birthday! 🎉</div>
+  </main>
+
+  <script>
+    const countdownEl = document.getElementById("countdown");
+    const messageEl = document.getElementById("message");
+    const datetimeInput = document.getElementById("datetime");
+    const startBtn = document.getElementById("startBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    let countdown;
+
+    function startCountdown() {
+      const targetDate = new Date(datetimeInput.value).getTime();
+      if (!targetDate) return alert("Please select a valid date and time!");
+
+      clearInterval(countdown);
+      countdown = setInterval(() => {
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          clearInterval(countdown);
+          countdownEl.style.display = "none";
+          messageEl.style.display = "block";
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        document.getElementById("days").textContent = days.toString().padStart(2, "0");
+        document.getElementById("hours").textContent = hours.toString().padStart(2, "0");
+        document.getElementById("minutes").textContent = minutes.toString().padStart(2, "0");
+        document.getElementById("seconds").textContent = seconds.toString().padStart(2, "0");
+      }, 1000);
+    }
+
+    startBtn.addEventListener("click", startCountdown);
+    resetBtn.addEventListener("click", () => {
+      clearInterval(countdown);
+      messageEl.style.display = "none";
+      countdownEl.style.display = "flex";
+      datetimeInput.value = "";
+      document.getElementById("days").textContent = "00";
+      document.getElementById("hours").textContent = "00";
+      document.getElementById("minutes").textContent = "00";
+      document.getElementById("seconds").textContent = "00";
+    });
+
+    // Star animation
+    for (let i = 0; i < 100; i++) {
+      const star = document.createElement("div");
+      star.classList.add("star");
+      star.style.left = Math.random() * 100 + "vw";
+      star.style.top = Math.random() * -100 + "vh";
+      star.style.animationDelay = Math.random() * 5 + "s";
+      star.style.animationDuration = 2 + Math.random() * 3 + "s";
+      document.body.appendChild(star);
+    }
+  </script>
+</body>
+</html>
